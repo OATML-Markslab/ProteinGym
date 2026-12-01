@@ -679,6 +679,13 @@
             "directionality": 1,
             "key": "mutated_sequence",
             "model_type": "MSA"
+        },
+        "ThermoIDP": {
+            "input_score_name": "ThermoIDP_score",
+            "location": "ThermoIDP",
+            "directionality": 1,
+            "key": "mutant",
+            "model_type": "Single sequence"
         }
     },
     "model_list_zero_shot_indels_DMS": {

@@ -1,0 +1,4 @@
+# Minimal CPU-only dependencies for ThermoIDP (no GPU or deep-learning runtime required)
+numpy>=1.21
+scipy>=1.7
+pandas>=1.5
