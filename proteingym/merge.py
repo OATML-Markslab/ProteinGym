@@ -80,14 +80,16 @@ def main():
             score_files[model].drop_duplicates(inplace=True)
             score_files[model] = score_files[model].groupby(
                 mutant_merge_key).mean().reset_index()
-            # check that score_files[model][mutant_merge_key] and all_model_scores[DMS_mutant_column] are the same
-            if set(score_files[model][mutant_merge_key]) & set(all_model_scores[DMS_mutant_column]) == set():
+            # Every assay mutant must have a model score; extra model keys are harmless in a left merge.
+            model_mutants = set(score_files[model][mutant_merge_key])
+            assay_mutants = set(all_model_scores[DMS_mutant_column])
+            missing_mutants = assay_mutants - model_mutants
+            if not model_mutants & assay_mutants:
                 print("Warning: No overlap on mutants for {} with model {}. Skipping".format(DMS_id, model))
                 continue
-            elif set(score_files[model][mutant_merge_key]) < set(all_model_scores[DMS_mutant_column]):
-                # print difference between two key sets
-                print("WARNING: {} and {} do not have the same mutants. Skipping." \
-                    .format(model, DMS_id))
+            elif missing_mutants:
+                print("WARNING: {} and {} do not have the same mutants ({} missing). Skipping." \
+                    .format(model, DMS_id, len(missing_mutants)))
                 continue
             
             score_files[model] = score_files[model].rename(columns={mutant_merge_key: DMS_mutant_column})
