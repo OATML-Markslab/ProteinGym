@@ -111,7 +111,7 @@ To download and unzip the data, use the following template, replacing {VERSION} 
 For example, you can download & unzip the zero-shot predictions for all baselines for all DMS substitution assays as follows:
 ```
 VERSION="v1.3"
-FILENAME="DMS_ProteinGym_substitutions.zip"
+FILENAME="zero_shot_substitutions_scores.zip"
 curl -o ${FILENAME} https://marks.hms.harvard.edu/proteingym/ProteinGym_${VERSION}/${FILENAME}
 unzip ${FILENAME} && rm ${FILENAME}
 ```
@@ -178,7 +178,7 @@ If you would like to compute all performance metrics for the various benchmarks,
 1. Download locally all relevant files as per instructions above (see Resources)
 2. Update the paths for all files downloaded in the prior step in the [config script](https://github.com/OATML-Markslab/ProteinGym/blob/main/scripts/zero_shot_config.sh)
 3. If adding a new model, adjust the [config.json](https://github.com/OATML-Markslab/ProteinGym/blob/main/config.json) file accordingly and add the model scores to the relevant path (e.g., [DMS_output_score_folder_subs](https://github.com/OATML-Markslab/ProteinGym/blob/main/scripts/zero_shot_config.sh#L19))
-4. If focusing on DMS benchmarks, run the [merge script](https://github.com/OATML-Markslab/ProteinGym/blob/main/scripts/scoring_DMS_zero_shot/merge_all_scores.sh). This will create a single file for each DMS assay, with scores for all model baselines
+4. If you generated separate per-model DMS score files, run the [merge script](https://github.com/OATML-Markslab/ProteinGym/blob/main/scripts/scoring_DMS_zero_shot/merge_all_scores.sh) to create one file per assay. If you downloaded the v1.3 `zero_shot_substitutions_scores.zip` archive, it is already merged by assay. Set `DMS_merged_score_folder_subs` in `scripts/zero_shot_config.sh` to the directory containing the extracted CSV files and skip the merge step.
 5. Run the relevant performance script (eg., [scripts/scoring_DMS_zero_shot/performance_substitutions.sh](https://github.com/OATML-Markslab/ProteinGym/blob/main/scripts/scoring_DMS_zero_shot/performance_substitutions.sh))
 
 ## Acknowledgements
