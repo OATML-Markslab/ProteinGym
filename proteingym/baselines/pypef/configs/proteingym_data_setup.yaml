@@ -1,0 +1,45 @@
+defaults:
+  - override hydra/job_logging: disabled  # Prevents creation of .log file from Hydra
+
+# Required overrides
+DMS_idx: ???          # row index in DMS_reference_file_path (0...216 for the 217 substitution assays)
+split_method: ???     # fold_random_5 | fold_modulo_5 | fold_contiguous_5 | fold_rand_multiples
+llm: prosst+esm+pmpnn # esm | prosst | pmpnn, or any '+'-combination of them
+
+# Data locations. Defaults follow ProteinGym's cache layout ($PROTEINGYM_CACHE in
+# scripts/zero_shot_config.sh); paths are resolved relative to the ProteinGym repo root,
+# from where this script is meant to be run.
+DMS_reference_file_path: reference_files/DMS_substitutions.csv
+DMS_data_folder_singles: ${oc.env:PROTEINGYM_CACHE,${oc.env:HOME}/.cache/ProteinGym}/cv_folds_singles_substitutions
+DMS_data_folder_multiples: ${oc.env:PROTEINGYM_CACHE,${oc.env:HOME}/.cache/ProteinGym}/cv_folds_multiples_substitutions
+DMS_MSA_data_path: ${oc.env:PROTEINGYM_CACHE,${oc.env:HOME}/.cache/ProteinGym}/DMS_msa_files
+DMS_PDB_data_path: ${oc.env:PROTEINGYM_CACHE,${oc.env:HOME}/.cache/ProteinGym}/ProteinGym_AF2_structures
+output_scores_folder: model_scores/supervised_substitutions
+
+# Hybrid model setup. These are the settings of the submitted scores; see the README.
+hybrid_model_split_scheme: "random"   # internal splits for fitting the ensemble weights
+loss_method: "listMLE"                # loss of the ensemble weight optimization
+n_ensemble_splits: 1
+refit_full_train: false  # refit supervised sub-models on the full training fold after weight fitting
+clip_std_preds: null     # clip standardized sub-model predictions to +-value (e.g. 4.0)
+ridge_block_cv: false    # DCA-Ridge alpha via CV over contiguous blocks of mutated positions
+gp_lr: 0.05              # learning rate of the GP hyperparameter optimization (Kermut: 0.1)
+gp_standardize_targets: true   # train the GPs on standardized targets (as Kermut)
+gp_pmpnn_probs: false    # ProteinMPNN instead of PLM amino acid probabilities in the PLM GPs' structure kernel
+gauss_comb_plm_emb: true       # additional GP on the concatenated embeddings of all PLMs
+gp_comb_all_zero_shot: true    # all zero-shot scores (PLMs, DCA, ProteinMPNN) in the combined GP's linear mean
+use_dca_ridge: false     # include the supervised DCA-Ridge model as an ensemble member
+prediction_cache_folder: null  # save per-fold sub-model predictions (ttest + test) for offline ensemble evaluation
+seed: 2026
+progress_bar: false
+overwrite: false
+
+# Disables Hydra logging functionality
+hydra:
+  output_subdir: null
+  job:
+    chdir: false
+  run:
+    dir: .
+  job_logging:
+    disable_existing_loggers: False
