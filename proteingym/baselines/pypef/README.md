@@ -22,14 +22,16 @@ fine-tuned: scoring one assay and CV scheme takes a few minutes on a single GPU 
 assays and up to about an hour for the largest ones, dominated by the DCA inference and the
 embedding passes rather than by the supervised fits.
 
-The Gaussian process components overlap with Kermut, the previous best supervised baseline,
-which likewise combines ESM-2 650M embeddings with ProteinMPNN's structure-conditioned amino
-acid distributions and likewise places zero-shot scores in the GP mean function. The two
-differ in what enters the kernel and in how the signals are composed: Kermut fits a single GP
-whose composite kernel is built from the ProteinMPNN distributions and the ESM-2 embeddings,
-while the hybrid model fits separate GPs on the PLM embeddings alone, uses the ProteinMPNN
-probabilities only as a zero-shot score in the mean function, and adds GREMLIN DCA and
-ProSST-2048 as further members.
+The Gaussian process components are adapted from Kermut, the previous best supervised
+baseline, whose implementation PyPEF reuses under its MIT license (SPDX headers in
+`pypef/gaussian_process/kermut/`). Each PLM GP uses Kermut's composite kernel: a structure
+kernel over Hellinger distances between site-wise amino acid probability distributions together
+with inter-residue distances from the AlphaFold2 coordinates, plus an RBF sequence kernel on
+the embeddings, with the zero-shot scores in the mean function. The hybrid model differs in
+feeding that structure kernel the PLM's own amino acid probabilities rather than ProteinMPNN's
+(`gp_pmpnn_probs=false`), in fitting one GP per PLM embedding set and one on their
+concatenation, and in combining those GPs with GREMLIN DCA, the PLM zero-shot scores and
+ProteinMPNN as weighted ensemble members rather than relying on a single GP.
 
 ## Benchmark results
 
