@@ -22,6 +22,15 @@ fine-tuned: scoring one assay and CV scheme takes a few minutes on a single GPU 
 assays and up to about an hour for the largest ones, dominated by the DCA inference and the
 embedding passes rather than by the supervised fits.
 
+The Gaussian process components overlap with Kermut, the previous best supervised baseline,
+which likewise combines ESM-2 650M embeddings with ProteinMPNN's structure-conditioned amino
+acid distributions and likewise places zero-shot scores in the GP mean function. The two
+differ in what enters the kernel and in how the signals are composed: Kermut fits a single GP
+whose composite kernel is built from the ProteinMPNN distributions and the ESM-2 embeddings,
+while the hybrid model fits separate GPs on the PLM embeddings alone, uses the ProteinMPNN
+probabilities only as a zero-shot score in the mean function, and adds GREMLIN DCA and
+ProSST-2048 as further members.
+
 ## Benchmark results
 
 Official aggregation over all 217 substitution assays
