@@ -18,7 +18,7 @@ for FILENAME in \
 do
     echo "Downloading $FILENAME ..."
     curl -O "${BASE_URL}/${FILENAME}"
-    unzip -q "$FILENAME" && rm "$FILENAME"
+    unzip -q -o "$FILENAME" && rm "$FILENAME"
 done
 
 # The published baselines' per-mutant predictions. aggregate_scores.py takes the benchmark's
