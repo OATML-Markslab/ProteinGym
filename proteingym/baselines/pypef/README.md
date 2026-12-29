@@ -13,8 +13,10 @@ an ensemble of
   with structure tokens from the assay's AlphaFold2 model,
 - **ProteinMPNN** (`v_48_020`, bundled with PyPEF) -- conditional amino acid probabilities from
   the same structure,
-- **Gaussian processes** on the ESM-2 and ProSST embeddings, one per PLM plus one on the
-  concatenated embeddings, with all zero-shot scores in the linear mean function.
+- **Gaussian processes** -- four, each with the composite kernel described below: one on the
+  ESM-2 embeddings, one on the ProSST embeddings, one on their concatenation, and one on
+  ProteinMPNN's per-position log-probabilities, with all zero-shot scores in the linear mean
+  function.
 
 The ensemble members are combined per training fold; their weights are fitted on internal
 random splits of the training folds with a listMLE ranking loss. No model weights are
@@ -29,8 +31,8 @@ kernel over Hellinger distances between site-wise amino acid probability distrib
 with inter-residue distances from the AlphaFold2 coordinates, plus an RBF sequence kernel on
 the embeddings, with the zero-shot scores in the mean function. The hybrid model differs in
 feeding that structure kernel the PLM's own amino acid probabilities rather than ProteinMPNN's
-(`gp_pmpnn_probs=false`), in fitting one GP per PLM embedding set and one on their
-concatenation, and in combining those GPs with GREMLIN DCA, the PLM zero-shot scores and
+(`gp_pmpnn_probs=false`), in fitting four such GPs -- one per PLM embedding set, one on their
+concatenation, and one on ProteinMPNN's log-probabilities -- and in combining those GPs with GREMLIN DCA, the PLM zero-shot scores and
 ProteinMPNN as weighted ensemble members rather than relying on a single GP.
 
 ## Benchmark results
